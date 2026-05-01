@@ -6,10 +6,17 @@ This document compiles all detailed capabilities and features from the Stock Por
 The Stock Portfolio Manager is a full-featured desktop application built with Java Swing (JDK 8+), featuring a modern GUI, real-time data integration, AI-powered analytics, social trading, gamification, advanced security, multi-currency support, tax reporting, educational content, and accessibility features. It supports stock trading, cryptocurrency trading, portfolio management, algorithmic trading, and comprehensive reporting with professional-grade capabilities. The project is approximately 95% complete, with over 60 Java classes, modular architecture, and Docker deployment support.
 
 === CORE ARCHITECTURE ===
+- Architectural Style: layered desktop application with clear separation between presentation, business logic, data access, and external integrations
 - Language: Java (JDK 8+) with modern programming practices
 - GUI Framework: Java Swing with custom modern components, themes (dark/light), and responsive layouts using GridBagLayout
+- Presentation Layer: screen-based Swing UI using panels such as DashboardScreen, TradingScreen, PortfolioScreen, AnalyticsReportsScreen, and SettingsScreen; navigation is typically managed through CardLayout and shared theme/state managers
+- Business Logic Layer: services such as RealTimeStockAPI, TradeExecutor, AIAnalytics, and notification/gamification components that coordinate workflows, calculations, validations, and asynchronous processing
+- Data Access Layer: DatabaseManager and related model-oriented persistence code encapsulate CRUD operations, schema initialization, and transactional access to portfolio, trade, user, and watchlist data
 - Database: H2 embedded database (file-based and in-memory) with automated migration from legacy files (e.g., users.txt, portfolios.txt); extensible to PostgreSQL/MySQL
 - Persistence: JDBC-based with comprehensive caching (Guava), connection pooling simulation, prepared statements, indexing, and query optimization
+- JDBC Connectivity: a singleton DatabaseManager creates and manages a pooled HikariDataSource using an H2 JDBC URL such as jdbc:h2:./data/stockportfolio, with the default sa user and an empty password; application code acquires Connection objects, executes PreparedStatement-based queries, and uses try-with-resources to close statements and result sets safely
+- JDBC Usage Pattern: CRUD operations are concentrated around core tables such as users, portfolios, positions, transactions, stocks, watchlist_items, shared_portfolios, and competitions, with schema creation and demo-data seeding performed on first run
+- JDBC Portability: the persistence layer is designed to be backend-agnostic at the API level, so switching to MySQL or PostgreSQL mainly requires changing the JDBC driver, URL, and pool configuration
 - Networking: HTTP clients for API integration, WebSocket for real-time updates with sub-second latency
 - Security: Enterprise-grade AES-256 encryption, SHA-256 hashing with salt, JWT token management with refresh rotation, MFA (TOTP via Google Authenticator), biometric simulation (fingerprint/face recognition), fraud detection algorithms, rate limiting, DDoS protection, zero-knowledge proof authentication, and comprehensive security event logging
 - Build Tool: Maven (pom.xml for dependencies); supports Gradle

@@ -1,5 +1,7 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -17,7 +19,7 @@ import javax.swing.table.DefaultTableModel;
 import com.stockportfolio.model.Portfolio;
 import com.stockportfolio.utils.DatabaseManager;
 
-public class PortfolioScreen extends JPanel {
+public class PortfolioScreen extends JPanel implements ThemeChangeListener {
     private App app;
     private DatabaseManager dbManager;
     private JTable portfolioTable;
@@ -31,18 +33,24 @@ public class PortfolioScreen extends JPanel {
         this.app = app;
         this.dbManager = dbManager;
         initializeUI();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
         loadPortfolios();
     }
 
     private void initializeUI() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // Title
         String username = "Guest";
         if (app.getCurrentUser() != null && app.getCurrentUser().getUsername() != null) {
             username = app.getCurrentUser().getUsername();
         }
-        add(new JLabel("Portfolio Management - " + username, SwingConstants.CENTER), BorderLayout.NORTH);
+        JLabel titleLabel = new JLabel("Portfolio Management - " + username, SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        titleLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        titleLabel.setForeground(ThemeManager.getInstance().getAccentColor());
+        add(titleLabel, BorderLayout.NORTH);
 
         // Portfolio table
         String[] columnNames = {"ID", "Name", "Description", "Total Value", "Total Cost", "Total P&L", "Created At"};
@@ -93,6 +101,9 @@ public class PortfolioScreen extends JPanel {
         controlPanel.add(backButton);
 
         add(controlPanel, BorderLayout.SOUTH);
+
+        styleButtons(createButton, editButton, deleteButton, viewButton, shareButton, compareButton, backButton);
+        styleTable(portfolioTable);
 
         // Enable/disable buttons based on selection
         portfolioTable.getSelectionModel().addListSelectionListener(e -> {
@@ -255,5 +266,31 @@ public class PortfolioScreen extends JPanel {
         // Open portfolio comparison dialog
         PortfolioComparisonDialog comparisonDialog = new PortfolioComparisonDialog(app, dbManager);
         comparisonDialog.setVisible(true);
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        repaint();
+    }
+
+    private void styleButtons(JButton... buttons) {
+        Color accent = ThemeManager.getInstance().getAccentColor();
+        for (JButton button : buttons) {
+            button.setFocusPainted(false);
+            button.setBorderPainted(false);
+            button.setOpaque(true);
+            button.setBackground(accent);
+            button.setForeground(Color.WHITE);
+            button.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        }
+    }
+
+    private void styleTable(JTable table) {
+        table.setRowHeight(26);
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        table.setGridColor(ThemeManager.getInstance().getBorderColor());
+        table.setSelectionBackground(ThemeManager.getInstance().getAccentColor());
+        table.setSelectionForeground(Color.WHITE);
     }
 }

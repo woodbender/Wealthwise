@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -15,7 +16,7 @@ import com.stockportfolio.model.Stock;
 import com.stockportfolio.model.WatchlistItem;
 import com.stockportfolio.utils.DatabaseManager;
 
-public class WatchlistScreen extends JPanel {
+public class WatchlistScreen extends JPanel implements ThemeChangeListener {
     private App app;
     private DatabaseManager dbManager;
     private JTable watchlistTable;
@@ -27,11 +28,13 @@ public class WatchlistScreen extends JPanel {
         this.app = app;
         this.dbManager = dbManager;
         initializeUI();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
         loadWatchlist();
     }
 
     private void initializeUI() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // Table setup
         String[] columnNames = {"Symbol", "Target Price", "Notes", "Added At"};
@@ -58,6 +61,9 @@ public class WatchlistScreen extends JPanel {
         buttonPanel.add(removeButton);
         buttonPanel.add(backButton);
         add(buttonPanel, BorderLayout.SOUTH);
+
+        styleButtons(addButton, removeButton, backButton);
+        styleTable(watchlistTable);
 
         // Button actions
         addButton.addActionListener(e -> showAddDialog());
@@ -189,5 +195,30 @@ public class WatchlistScreen extends JPanel {
                 JOptionPane.showMessageDialog(this, "Error removing watchlist item: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        repaint();
+    }
+
+    private void styleButtons(JButton... buttons) {
+        Color accent = ThemeManager.getInstance().getAccentColor();
+        for (JButton button : buttons) {
+            button.setFocusPainted(false);
+            button.setBorderPainted(false);
+            button.setOpaque(true);
+            button.setBackground(accent);
+            button.setForeground(Color.WHITE);
+        }
+    }
+
+    private void styleTable(JTable table) {
+        table.setRowHeight(26);
+        table.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        table.setGridColor(ThemeManager.getInstance().getBorderColor());
+        table.setSelectionBackground(ThemeManager.getInstance().getAccentColor());
+        table.setSelectionForeground(Color.WHITE);
     }
 }

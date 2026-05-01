@@ -87,7 +87,11 @@ public class AdvancedChartPanel extends JPanel {
 
         // Control panel
         JPanel controlPanel = new JPanel();
-        controlPanel.add(new JLabel("Stock Price Chart: Buy Price, Current Price, Sell Price"));
+        controlPanel.setOpaque(false);
+        JLabel titleLabel = new JLabel("Stock Price Chart: Buy Price, Current Price, Sell Price");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        titleLabel.setForeground(ThemeManager.getInstance().getAccentColor());
+        controlPanel.add(titleLabel);
 
         // Portfolio selection
         controlPanel.add(new JLabel("Portfolio:"));
@@ -153,7 +157,6 @@ public class AdvancedChartPanel extends JPanel {
             chartCanvas.repaint();
         }
     }
-
     private void loadChartData() {
         candlestickData.clear();
         try {
@@ -286,6 +289,7 @@ public class AdvancedChartPanel extends JPanel {
             super.paintComponent(g);
             Graphics2D g2d = (Graphics2D) g;
             g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2d.setColor(ThemeManager.getInstance().getForegroundColor());
 
             int width = getWidth();
             int height = getHeight();
@@ -298,7 +302,6 @@ public class AdvancedChartPanel extends JPanel {
 
             drawPriceChart(g2d, 50, 50, width - 100, height - 100);
         }
-
         private void drawPriceChart(Graphics2D g2d, int x, int y, int width, int height) {
             g2d.setColor(Color.BLACK);
             g2d.drawString("Bar Chart", x, y - 10);

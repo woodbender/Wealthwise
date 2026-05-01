@@ -1,8 +1,10 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.List;
 
+import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -11,8 +13,8 @@ import javax.swing.JPanel;
 
 import com.stockportfolio.model.User;
 import com.stockportfolio.services.api.RealTimeStockAPI;
-import com.stockportfolio.utils.NotificationService;
 import com.stockportfolio.utils.DatabaseManager;
+import com.stockportfolio.utils.NotificationService;
 
 public class DashboardScreen extends JPanel implements ThemeChangeListener {
     private App app;
@@ -39,13 +41,19 @@ public class DashboardScreen extends JPanel implements ThemeChangeListener {
 
     private void initializeUI() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // North panel with title and info cards
         JPanel northPanel = new JPanel();
         northPanel.setLayout(new BoxLayout(northPanel, BoxLayout.Y_AXIS));
+        northPanel.setOpaque(false);
 
         // Title panel with logo and centered welcome
         JPanel titlePanel = new JPanel(new BorderLayout());
+        titlePanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(ThemeManager.getInstance().getBorderColor()),
+            BorderFactory.createEmptyBorder(18, 18, 18, 18)
+        ));
         ImageIcon logoIcon = new ImageIcon("wealthwise image.jpg");
         // Scale the image to be bigger
         java.awt.Image scaledImage = logoIcon.getImage().getScaledInstance(100, 100, java.awt.Image.SCALE_SMOOTH);
@@ -63,13 +71,15 @@ public class DashboardScreen extends JPanel implements ThemeChangeListener {
         }
         welcomeLabel = new JLabel(welcomeText);
         welcomeLabel.setHorizontalAlignment(JLabel.CENTER);
-        welcomeLabel.setFont(new Font("SF Pro Display", Font.BOLD, 32));
+        welcomeLabel.setFont(new Font("Segoe UI", Font.BOLD, 32));
+        welcomeLabel.setForeground(ThemeManager.getInstance().getAccentColor());
         titlePanel.add(welcomeLabel, BorderLayout.CENTER);
 
         northPanel.add(titlePanel);
 
         // Info cards panel
         JPanel infoPanel = new JPanel(new FlowLayout());
+        infoPanel.setOpaque(false);
         this.portfolioValueCard = new InfoCard("Portfolio Value", "$0.00");
         this.todaysPnLCard = new InfoCard("Today's P&L", "$0.00");
         this.totalTradesCard = new InfoCard("Total Trades", "0");
@@ -90,6 +100,7 @@ public class DashboardScreen extends JPanel implements ThemeChangeListener {
 
         // Control panel
         JPanel controlPanel = new JPanel(new FlowLayout());
+        controlPanel.setOpaque(false);
         refreshButton = new JButton("Refresh Data");
         refreshButton.addActionListener(e -> {
             // Also refresh portfolio stats
@@ -106,6 +117,8 @@ public class DashboardScreen extends JPanel implements ThemeChangeListener {
         controlPanel.add(analyticsButton);
 
         add(controlPanel, BorderLayout.SOUTH);
+
+        styleButtons(refreshButton, managePortfoliosButton, analyticsButton);
 
 
     }
@@ -231,7 +244,19 @@ public class DashboardScreen extends JPanel implements ThemeChangeListener {
 
     @Override
     public void onThemeChanged(ThemeManager.Theme newTheme) {
-        // Apply theme to components if needed
-        // For now, InfoCards handle their own themes
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        repaint();
+    }
+
+    private void styleButtons(JButton... buttons) {
+        Color accent = ThemeManager.getInstance().getAccentColor();
+        for (JButton button : buttons) {
+            button.setFocusPainted(false);
+            button.setBorderPainted(false);
+            button.setOpaque(true);
+            button.setBackground(accent);
+            button.setForeground(Color.WHITE);
+            button.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        }
     }
 }

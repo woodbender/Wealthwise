@@ -174,13 +174,11 @@ public class ForumScreen extends JPanel {
             for (ForumCategory category : categories) {
                 model.addElement(category);
             }
-            categoryList.setModel(model);
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Error loading categories: " + e.getMessage(),
                 "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-
     private void loadPostsForCategory(int categoryId) {
         try {
             List<ForumPost> posts = dbManager.getForumPostsByCategoryId(categoryId);

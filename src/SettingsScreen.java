@@ -1,5 +1,5 @@
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
+import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -10,7 +10,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 
 import com.stockportfolio.model.User;
 import com.stockportfolio.utils.DatabaseManager;
@@ -29,6 +28,7 @@ public class SettingsScreen extends JPanel implements ThemeChangeListener {
         this.app = app;
         this.dbManager = dbManager;
         initializeUI();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
     }
 
     @Override
@@ -38,7 +38,7 @@ public class SettingsScreen extends JPanel implements ThemeChangeListener {
 
     private void updateThemeStatusLabel(ThemeManager.Theme theme) {
         if (theme == ThemeManager.Theme.DARK) {
-            themeStatusLabel.setText("Current Theme: Complete Black Dark Mode");
+            themeStatusLabel.setText("Current Theme: Dark Mode");
         } else {
             themeStatusLabel.setText("Current Theme: Light Mode");
         }
@@ -46,15 +46,25 @@ public class SettingsScreen extends JPanel implements ThemeChangeListener {
 
     private void initializeUI() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // Title
-        add(new JLabel("Settings", JLabel.CENTER), BorderLayout.NORTH);
+        JLabel titleLabel = new JLabel("Settings", JLabel.CENTER);
+        titleLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 28));
+        titleLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        titleLabel.setForeground(ThemeManager.getInstance().getAccentColor());
+        add(titleLabel, BorderLayout.NORTH);
 
         // Main content panel
         JPanel contentPanel = new JPanel(new GridBagLayout());
+        contentPanel.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+            javax.swing.BorderFactory.createLineBorder(ThemeManager.getInstance().getBorderColor(), 1),
+            javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24)
+        ));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         // Theme section
         gbc.gridx = 0; gbc.gridy = 0;
@@ -88,6 +98,9 @@ public class SettingsScreen extends JPanel implements ThemeChangeListener {
         contentPanel.add(saveUserInfoButton, gbc);
 
         add(contentPanel, BorderLayout.CENTER);
+
+        styleButton(toggleThemeButton);
+        styleButton(saveUserInfoButton);
 
         // Initialize theme status label
         updateThemeStatusLabel(ThemeManager.getInstance().getCurrentTheme());
@@ -130,5 +143,13 @@ public class SettingsScreen extends JPanel implements ThemeChangeListener {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Failed to update user info: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void styleButton(JButton button) {
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setOpaque(true);
+        button.setBackground(ThemeManager.getInstance().getAccentColor());
+        button.setForeground(Color.WHITE);
     }
 }

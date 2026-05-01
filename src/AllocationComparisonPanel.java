@@ -12,14 +12,15 @@ import com.stockportfolio.model.Portfolio;
 import com.stockportfolio.model.Position;
 import com.stockportfolio.utils.DatabaseManager;
 
-public class AllocationComparisonPanel extends JPanel {
+public class AllocationComparisonPanel extends JPanel implements ThemeChangeListener {
     private List<Portfolio> portfolios;
     private DatabaseManager dbManager;
 
     public AllocationComparisonPanel(DatabaseManager dbManager) {
         this.dbManager = dbManager;
         this.portfolios = null;
-        setBackground(Color.WHITE);
+        applyTheme();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
     }
 
     public void setPortfolios(List<Portfolio> portfolios) {
@@ -32,6 +33,7 @@ public class AllocationComparisonPanel extends JPanel {
         super.paintComponent(g);
 
         if (portfolios == null || portfolios.isEmpty()) {
+            g.setColor(ThemeManager.getInstance().getMutedForegroundColor());
             g.drawString("Select portfolios to compare allocations", 50, 50);
             return;
         }
@@ -47,7 +49,7 @@ public class AllocationComparisonPanel extends JPanel {
     }
 
     private void drawAllocationChart(Graphics2D g2d, int x, int y, int width, int height) {
-        g2d.setColor(Color.BLACK);
+        g2d.setColor(ThemeManager.getInstance().getForegroundColor());
         g2d.drawString("Portfolio Allocation Comparison", x, y - 10);
 
         if (portfolios.isEmpty()) return;
@@ -92,7 +94,7 @@ public class AllocationComparisonPanel extends JPanel {
                     }
                 }
             } catch (SQLException e) {
-                g2d.setColor(Color.BLACK);
+                g2d.setColor(ThemeManager.getInstance().getForegroundColor());
                 g2d.drawString("Error loading " + portfolio.getName(), x, currentY + 15);
             }
 
@@ -113,5 +115,16 @@ public class AllocationComparisonPanel extends JPanel {
         }
 
         return weights;
+    }
+
+    private void applyTheme() {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        setForeground(ThemeManager.getInstance().getForegroundColor());
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        applyTheme();
+        repaint();
     }
 }

@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Stock Portfolio Manager",
+			"type": "shell",
+			"command": "mvn",
+			"args": [
+				"-f",
+				"c:\\Users\\Aadrit\\Downloads\\stock market portfolio manager vA3.0.0-20251026T200532Z-1-001\\stock market portfolio manager vA3.0.0\\stock market portfolio manager vS1.0.0\\stock market portfolio manager\\pom.xml",
+				"exec:java"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$maven"
+			],
+			"group": "build"
+		}
+	]
+}

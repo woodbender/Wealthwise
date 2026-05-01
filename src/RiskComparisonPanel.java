@@ -13,7 +13,7 @@ import com.stockportfolio.model.Position;
 import com.stockportfolio.services.analytics.AIAnalytics;
 import com.stockportfolio.utils.DatabaseManager;
 
-public class RiskComparisonPanel extends JPanel {
+public class RiskComparisonPanel extends JPanel implements ThemeChangeListener {
     private List<Portfolio> portfolios;
     private DatabaseManager dbManager;
     private AIAnalytics aiAnalytics;
@@ -22,7 +22,8 @@ public class RiskComparisonPanel extends JPanel {
         this.dbManager = dbManager;
         this.aiAnalytics = new AIAnalytics();
         this.portfolios = null;
-        setBackground(Color.WHITE);
+        applyTheme();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
     }
 
     public void setPortfolios(List<Portfolio> portfolios) {
@@ -35,6 +36,7 @@ public class RiskComparisonPanel extends JPanel {
         super.paintComponent(g);
 
         if (portfolios == null || portfolios.isEmpty()) {
+            g.setColor(ThemeManager.getInstance().getMutedForegroundColor());
             g.drawString("Select portfolios to compare risk metrics", 50, 50);
             return;
         }
@@ -50,7 +52,7 @@ public class RiskComparisonPanel extends JPanel {
     }
 
     private void drawRiskChart(Graphics2D g2d, int x, int y, int width, int height) {
-        g2d.setColor(Color.BLACK);
+        g2d.setColor(ThemeManager.getInstance().getForegroundColor());
         g2d.drawString("Portfolio Risk Comparison", x, y - 10);
 
         if (portfolios.isEmpty()) return;
@@ -88,7 +90,7 @@ public class RiskComparisonPanel extends JPanel {
                     g2d.drawString(portfolio.getName(), barX, y + chartHeight + 15);
                 }
             } catch (SQLException e) {
-                g2d.setColor(Color.GRAY);
+                g2d.setColor(ThemeManager.getInstance().getMutedForegroundColor());
                 g2d.drawString("Error", barX + 5, y + 70);
             }
 
@@ -119,5 +121,16 @@ public class RiskComparisonPanel extends JPanel {
         }
 
         return weights;
+    }
+
+    private void applyTheme() {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        setForeground(ThemeManager.getInstance().getForegroundColor());
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        applyTheme();
+        repaint();
     }
 }

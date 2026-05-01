@@ -27,13 +27,15 @@ public class LoadingIndicator extends JPanel {
     private void initializeUI(String message) {
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        setBackground(Color.WHITE);
+        setBackground(new Color(15, 23, 42, 210));
 
         messageLabel = new JLabel(message, SwingConstants.CENTER);
         messageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        messageLabel.setForeground(Color.WHITE);
 
         progressBar = new JProgressBar();
         progressBar.setIndeterminate(indeterminate);
+        progressBar.setForeground(new Color(56, 189, 248));
         if (!indeterminate) {
             progressBar.setStringPainted(true);
         }
@@ -75,7 +77,7 @@ public class LoadingIndicator extends JPanel {
     public static LoadingIndicator createOverlay(String message) {
         LoadingIndicator indicator = new LoadingIndicator(message);
         indicator.setOpaque(false);
-        indicator.setBackground(new Color(255, 255, 255, 200)); // Semi-transparent white
+        indicator.setBackground(new Color(15, 23, 42, 200));
         return indicator;
     }
 }

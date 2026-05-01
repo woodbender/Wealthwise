@@ -1,5 +1,6 @@
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
@@ -41,25 +42,38 @@ public class App extends JFrame {
     private void initializeUI() {
         setTitle("Stock Portfolio Manager");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setMinimumSize(new Dimension(1280, 820));
         setSize(1200, 800);
         setLocationRelativeTo(null);
 
-        // Set look and feel
+        // Set a modern look and feel before any UI components are created.
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+            if (!"Nimbus".equals(UIManager.getLookAndFeel().getName())) {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
 
+        ThemeManager.getInstance();
+
         // Create main panel with card layout for different screens
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
+        mainPanel.setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // Create sidebar panel and add to frame
         SidebarPanel sidebarPanel = new SidebarPanel(this);
         add(sidebarPanel, BorderLayout.WEST);
 
         add(mainPanel, BorderLayout.CENTER);
+        getContentPane().setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // Add screens with new services injected
         LoginScreen loginScreen = new LoginScreen(this, dbManager);

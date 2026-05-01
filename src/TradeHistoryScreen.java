@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.sql.SQLException;
 import java.util.List;
@@ -17,7 +18,7 @@ import com.stockportfolio.model.Transaction;
 import com.stockportfolio.services.ExportService;
 import com.stockportfolio.utils.DatabaseManager;
 
-public class TradeHistoryScreen extends JPanel {
+public class TradeHistoryScreen extends JPanel implements ThemeChangeListener {
     private App app;
     private DatabaseManager dbManager;
 
@@ -29,18 +30,24 @@ public class TradeHistoryScreen extends JPanel {
         this.app = app;
         this.dbManager = dbManager;
         initializeUI();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
         loadTradeHistory();
     }
 
     private void initializeUI() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // Title
         String username = "Guest";
         if (app.getCurrentUser() != null && app.getCurrentUser().getUsername() != null) {
             username = app.getCurrentUser().getUsername();
         }
-        add(new JLabel("Trade History - " + username), BorderLayout.NORTH);
+        JLabel titleLabel = new JLabel("Trade History - " + username, JLabel.CENTER);
+        titleLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 26));
+        titleLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        titleLabel.setForeground(ThemeManager.getInstance().getAccentColor());
+        add(titleLabel, BorderLayout.NORTH);
 
         // Trade history table
         String[] columnNames = {"Date", "Symbol", "Type", "Quantity", "Price", "Total Value", "Portfolio", "Status"};
@@ -78,6 +85,9 @@ public class TradeHistoryScreen extends JPanel {
         controlPanel.add(backButton);
 
         add(controlPanel, BorderLayout.SOUTH);
+
+        styleButtons(refreshButton, exportCsvButton, backButton);
+        styleTable(tradeTable);
     }
 
     private void loadTradeHistory() {
@@ -135,5 +145,30 @@ public class TradeHistoryScreen extends JPanel {
                 });
             }
         }).start();
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        repaint();
+    }
+
+    private void styleButtons(JButton... buttons) {
+        Color accent = ThemeManager.getInstance().getAccentColor();
+        for (JButton button : buttons) {
+            button.setFocusPainted(false);
+            button.setBorderPainted(false);
+            button.setOpaque(true);
+            button.setBackground(accent);
+            button.setForeground(Color.WHITE);
+        }
+    }
+
+    private void styleTable(JTable table) {
+        table.setRowHeight(26);
+        table.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        table.setGridColor(ThemeManager.getInstance().getBorderColor());
+        table.setSelectionBackground(ThemeManager.getInstance().getAccentColor());
+        table.setSelectionForeground(Color.WHITE);
     }
 }

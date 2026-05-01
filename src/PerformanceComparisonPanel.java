@@ -8,12 +8,13 @@ import javax.swing.JPanel;
 
 import com.stockportfolio.model.Portfolio;
 
-public class PerformanceComparisonPanel extends JPanel {
+public class PerformanceComparisonPanel extends JPanel implements ThemeChangeListener {
     private List<Portfolio> portfolios;
 
     public PerformanceComparisonPanel() {
         this.portfolios = null;
-        setBackground(Color.WHITE);
+        applyTheme();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
     }
 
     public void setPortfolios(List<Portfolio> portfolios) {
@@ -26,6 +27,7 @@ public class PerformanceComparisonPanel extends JPanel {
         super.paintComponent(g);
 
         if (portfolios == null || portfolios.isEmpty()) {
+            g.setColor(ThemeManager.getInstance().getMutedForegroundColor());
             g.drawString("Select portfolios to compare performance", 50, 50);
             return;
         }
@@ -41,7 +43,7 @@ public class PerformanceComparisonPanel extends JPanel {
     }
 
     private void drawPerformanceChart(Graphics2D g2d, int x, int y, int width, int height) {
-        g2d.setColor(Color.BLACK);
+        g2d.setColor(ThemeManager.getInstance().getForegroundColor());
         g2d.drawString("Portfolio Performance Comparison (%)", x, y - 10);
 
         if (portfolios.isEmpty()) return;
@@ -82,5 +84,16 @@ public class PerformanceComparisonPanel extends JPanel {
         // Draw axes
         g2d.drawLine(x, y, x, y + chartHeight);
         g2d.drawLine(x, y + chartHeight, x + width, y + chartHeight);
+    }
+
+    private void applyTheme() {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        setForeground(ThemeManager.getInstance().getForegroundColor());
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        applyTheme();
+        repaint();
     }
 }

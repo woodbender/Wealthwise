@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,7 @@ import com.stockportfolio.services.ExportService;
 import com.stockportfolio.services.analytics.AIAnalytics;
 import com.stockportfolio.utils.DatabaseManager;
 
-public class AnalyticsReportsScreen extends JPanel {
+public class AnalyticsReportsScreen extends JPanel implements ThemeChangeListener {
     private App app;
     private DatabaseManager dbManager;
     private AIAnalytics aiAnalytics;
@@ -33,14 +34,20 @@ public class AnalyticsReportsScreen extends JPanel {
         this.dbManager = dbManager;
         this.aiAnalytics = new AIAnalytics();
         initializeUI();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
         loadAnalyticsData();
     }
 
     private void initializeUI() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         // Title
-        add(new JLabel("Portfolio Analytics & Reports", JLabel.CENTER), BorderLayout.NORTH);
+        JLabel titleLabel = new JLabel("Portfolio Analytics & Reports", JLabel.CENTER);
+        titleLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 26));
+        titleLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        titleLabel.setForeground(ThemeManager.getInstance().getAccentColor());
+        add(titleLabel, BorderLayout.NORTH);
 
         // Tabbed pane for different analytics views
         tabbedPane = new JTabbedPane();
@@ -125,6 +132,8 @@ public class AnalyticsReportsScreen extends JPanel {
         bottomPanel.add(backBtn);
 
         add(bottomPanel, BorderLayout.SOUTH);
+
+        styleButtons(refreshAnalysisBtn, optimizeBtn, rebalanceBtn, refreshChartsBtn, exportPortfolioCsvBtn, exportAnalyticsCsvBtn, backBtn);
     }
 
     private void loadAnalyticsData() {
@@ -338,5 +347,22 @@ public class AnalyticsReportsScreen extends JPanel {
     private double calculatePnLPercentage(Portfolio portfolio) {
         if (portfolio.getTotalCostBasis() == 0) return 0.0;
         return (portfolio.getTotalPnL() / portfolio.getTotalCostBasis()) * 100;
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+        repaint();
+    }
+
+    private void styleButtons(JButton... buttons) {
+        Color accent = ThemeManager.getInstance().getAccentColor();
+        for (JButton button : buttons) {
+            button.setFocusPainted(false);
+            button.setBorderPainted(false);
+            button.setOpaque(true);
+            button.setBackground(accent);
+            button.setForeground(Color.WHITE);
+        }
     }
 }

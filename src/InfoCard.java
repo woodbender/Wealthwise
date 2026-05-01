@@ -1,5 +1,4 @@
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Font;
 
 import javax.swing.BorderFactory;
@@ -21,17 +20,18 @@ public class InfoCard extends JPanel implements ThemeChangeListener {
 
     private void initializeUI() {
         setLayout(new BorderLayout());
+        setOpaque(true);
         setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.GRAY, 1),
-            BorderFactory.createEmptyBorder(10, 10, 10, 10)
+            BorderFactory.createLineBorder(ThemeManager.getInstance().getBorderColor(), 1),
+            BorderFactory.createEmptyBorder(16, 16, 16, 16)
         ));
 
         titleLabel = new JLabel(title);
-        titleLabel.setFont(new Font("SF Pro Display", Font.BOLD, 20));
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
         add(titleLabel, BorderLayout.NORTH);
 
         valueLabel = new JLabel(value);
-        valueLabel.setFont(new Font("SF Pro Display", Font.BOLD, 32));
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 30));
         add(valueLabel, BorderLayout.CENTER);
 
         applyTheme();
@@ -57,8 +57,8 @@ public class InfoCard extends JPanel implements ThemeChangeListener {
 
     private void applyTheme() {
         ThemeManager themeManager = ThemeManager.getInstance();
-        setBackground(themeManager.getBackgroundColor());
-        titleLabel.setForeground(themeManager.getForegroundColor());
-        valueLabel.setForeground(themeManager.getForegroundColor());
+        setBackground(themeManager.getSurfaceColor());
+        titleLabel.setForeground(themeManager.getMutedForegroundColor());
+        valueLabel.setForeground(themeManager.getAccentColor());
     }
 }

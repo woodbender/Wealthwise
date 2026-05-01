@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.sql.SQLException;
 import java.util.List;
@@ -34,6 +35,7 @@ public class CompetitionsScreen extends JPanel {
 
     private void initializeComponents() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         competitionsListModel = new DefaultListModel<>();
         competitionsList = new JList<>(competitionsListModel);
@@ -42,11 +44,18 @@ public class CompetitionsScreen extends JPanel {
         joinButton = new JButton("Join Competition");
         viewLeaderboardButton = new JButton("View Leaderboard");
         backButton = new JButton("Back to Dashboard");
+
+        styleButtons(joinButton, viewLeaderboardButton, backButton);
+        styleList(competitionsList);
     }
 
     private void layoutComponents() {
         JPanel topPanel = new JPanel(new FlowLayout());
-        topPanel.add(new JLabel("Trading Competitions"));
+        topPanel.setOpaque(false);
+        JLabel titleLabel = new JLabel("Trading Competitions");
+        titleLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 24));
+        titleLabel.setForeground(ThemeManager.getInstance().getAccentColor());
+        topPanel.add(titleLabel);
         topPanel.add(backButton);
 
         add(topPanel, BorderLayout.NORTH);
@@ -55,6 +64,7 @@ public class CompetitionsScreen extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
 
         JPanel buttonPanel = new JPanel(new FlowLayout());
+        buttonPanel.setOpaque(false);
         buttonPanel.add(joinButton);
         buttonPanel.add(viewLeaderboardButton);
 
@@ -128,5 +138,24 @@ public class CompetitionsScreen extends JPanel {
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Error viewing leaderboard: " + ex.getMessage());
         }
+    }
+
+    private void styleButtons(JButton... buttons) {
+        Color accent = ThemeManager.getInstance().getAccentColor();
+        for (JButton button : buttons) {
+            button.setFocusPainted(false);
+            button.setBorderPainted(false);
+            button.setOpaque(true);
+            button.setBackground(accent);
+            button.setForeground(Color.WHITE);
+        }
+    }
+
+    private void styleList(JList<?> list) {
+        list.setBackground(ThemeManager.getInstance().getSurfaceColor());
+        list.setForeground(ThemeManager.getInstance().getForegroundColor());
+        list.setSelectionBackground(ThemeManager.getInstance().getAccentColor());
+        list.setSelectionForeground(Color.WHITE);
+        list.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
     }
 }

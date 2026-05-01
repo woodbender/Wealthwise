@@ -8,13 +8,15 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.time.LocalDateTime;
 
-public class LoginScreen extends JPanel {
+public class LoginScreen extends JPanel implements ThemeChangeListener {
     private App app;
     private DatabaseManager dbManager;
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JButton loginButton;
     private JButton registerButton;
+    private JPanel cardPanel;
+    private JLabel titleLabel;
 
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final int LOCK_DURATION_MINUTES = 15;
@@ -23,34 +25,49 @@ public class LoginScreen extends JPanel {
         this.app = app;
         this.dbManager = dbManager;
         initializeUI();
+        ThemeManager.getInstance().addPropertyChangeListener(this);
     }
 
     private void initializeUI() {
         setLayout(new GridBagLayout());
+        setBorder(BorderFactory.createEmptyBorder(32, 32, 32, 32));
+
+        cardPanel = new JPanel(new GridBagLayout());
+        cardPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(ThemeManager.getInstance().getBorderColor(), 1),
+            BorderFactory.createEmptyBorder(28, 32, 28, 32)
+        ));
+
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
 
         // Title
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 2;
-        add(new JLabel("Stock Portfolio Manager Login"), gbc);
+        titleLabel = new JLabel("Stock Portfolio Manager Login", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        cardPanel.add(titleLabel, gbc);
 
         // Username
         gbc.gridwidth = 1;
         gbc.gridy = 1;
-        add(new JLabel("Username:"), gbc);
+        JLabel usernameLabel = new JLabel("Username:");
+        cardPanel.add(usernameLabel, gbc);
         gbc.gridx = 1;
         usernameField = new JTextField(20);
-        add(usernameField, gbc);
+        cardPanel.add(usernameField, gbc);
 
         // Password
         gbc.gridx = 0;
         gbc.gridy = 2;
-        add(new JLabel("Password:"), gbc);
+        JLabel passwordLabel = new JLabel("Password:");
+        cardPanel.add(passwordLabel, gbc);
         gbc.gridx = 1;
         passwordField = new JPasswordField(20);
-        add(passwordField, gbc);
+        cardPanel.add(passwordField, gbc);
 
         // Login Button
         gbc.gridx = 0;
@@ -63,7 +80,7 @@ public class LoginScreen extends JPanel {
                 login();
             }
         });
-        add(loginButton, gbc);
+        cardPanel.add(loginButton, gbc);
 
         // Register Button
         gbc.gridx = 1;
@@ -75,7 +92,70 @@ public class LoginScreen extends JPanel {
                 app.showScreen("REGISTRATION");
             }
         });
-        add(registerButton, gbc);
+        cardPanel.add(registerButton, gbc);
+
+        GridBagConstraints outer = new GridBagConstraints();
+        outer.gridx = 0;
+        outer.gridy = 0;
+        outer.weightx = 1.0;
+        outer.weighty = 1.0;
+        add(cardPanel, outer);
+
+        applyTheme();
+        styleComponents();
+    }
+
+    private void styleComponents() {
+        ThemeManager themeManager = ThemeManager.getInstance();
+        Color background = themeManager.getBackgroundColor();
+        Color surface = themeManager.getSurfaceColor();
+        Color foreground = themeManager.getForegroundColor();
+        Color muted = themeManager.getMutedForegroundColor();
+        Color accent = themeManager.getAccentColor();
+
+        setBackground(background);
+        cardPanel.setBackground(surface);
+        titleLabel.setForeground(accent);
+
+        for (Component component : cardPanel.getComponents()) {
+            if (component instanceof JLabel && component != titleLabel) {
+                component.setForeground(muted);
+                component.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            }
+        }
+
+        styleField(usernameField, foreground, themeManager.getBorderColor());
+        styleField(passwordField, foreground, themeManager.getBorderColor());
+        styleButton(loginButton, accent, Color.WHITE);
+        styleButton(registerButton, surface, foreground);
+    }
+
+    private void styleField(JTextField field, Color foreground, Color borderColor) {
+        field.setBackground(Color.WHITE);
+        field.setForeground(foreground);
+        field.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(borderColor),
+            BorderFactory.createEmptyBorder(8, 10, 8, 10)
+        ));
+    }
+
+    private void styleButton(JButton button, Color background, Color foreground) {
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setOpaque(true);
+        button.setBackground(background);
+        button.setForeground(foreground);
+        button.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    }
+
+    private void applyTheme() {
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
+    }
+
+    @Override
+    public void onThemeChanged(ThemeManager.Theme newTheme) {
+        styleComponents();
+        repaint();
     }
 
     private void login() {

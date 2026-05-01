@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.sql.SQLException;
 import java.util.List;
@@ -31,6 +32,7 @@ public class LeaderboardScreen extends JPanel {
 
     private void initializeComponents() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.getInstance().getBackgroundColor());
 
         String[] columnNames = {"Rank", "Username", "Total Return", "Total Value"};
         Object[][] data = {}; // Will be populated
@@ -42,12 +44,22 @@ public class LeaderboardScreen extends JPanel {
 
         periodComboBox = new JComboBox<>(new String[]{"DAILY", "WEEKLY", "MONTHLY", "ALL_TIME"});
         periodComboBox.setSelectedItem("ALL_TIME");
+
+        styleButton(refreshButton);
+        styleButton(backButton);
+        styleTable(leaderboardTable);
     }
 
     private void layoutComponents() {
         JPanel topPanel = new JPanel(new FlowLayout());
-        topPanel.add(new JLabel("Leaderboard"));
-        topPanel.add(new JLabel("Period:"));
+        topPanel.setOpaque(false);
+        JLabel titleLabel = new JLabel("Leaderboard");
+        titleLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 24));
+        titleLabel.setForeground(ThemeManager.getInstance().getAccentColor());
+        topPanel.add(titleLabel);
+        JLabel periodLabel = new JLabel("Period:");
+        periodLabel.setForeground(ThemeManager.getInstance().getForegroundColor());
+        topPanel.add(periodLabel);
         topPanel.add(periodComboBox);
         topPanel.add(refreshButton);
         topPanel.add(backButton);
@@ -84,5 +96,21 @@ public class LeaderboardScreen extends JPanel {
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Error loading leaderboard: " + ex.getMessage());
         }
+    }
+
+    private void styleButton(JButton button) {
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setOpaque(true);
+        button.setBackground(ThemeManager.getInstance().getAccentColor());
+        button.setForeground(Color.WHITE);
+    }
+
+    private void styleTable(JTable table) {
+        table.setRowHeight(26);
+        table.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        table.setGridColor(ThemeManager.getInstance().getBorderColor());
+        table.setSelectionBackground(ThemeManager.getInstance().getAccentColor());
+        table.setSelectionForeground(Color.WHITE);
     }
 }
